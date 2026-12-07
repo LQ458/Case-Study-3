@@ -157,6 +157,7 @@ figure(<span class="string">'Position'</span>, [100 100 1200 550]);
 <span class="keyword">end</span>
 colormap <span class="string">gray</span>;
 exportgraphics(gcf, <span class="string">'figures/b3_sensitivity_coverage.png'</span>);
+snapnow; <span class="comment">% put this figure in the published output now</span>
 
 <span class="comment">% bench point-source responses A e_j</span>
 p = 16;
@@ -181,6 +182,7 @@ ylabel(<span class="string">'A_{ij}'</span>);
 legend(<span class="string">'sharp w = 0.8 px'</span>, <span class="string">'blurry w = 2 px'</span>);
 title(<span class="string">'A e_j, corner pixel (1,1)'</span>);
 exportgraphics(gcf, <span class="string">'figures/b3_point_source.png'</span>);
+snapnow;
 fprintf(<span class="string">'beams with A_ij &gt; 0.1, sharp: center %d, corner %d\n'</span>, <span class="keyword">...</span>
     nnz(A(:, j_center) &gt; 0.1), nnz(A(:, j_corner) &gt; 0.1));
 fprintf(<span class="string">'beams with A_ij &gt; 0.1, blurry: center %d, corner %d\n'</span>, <span class="keyword">...</span>
@@ -210,6 +212,7 @@ figure(<span class="string">'Position'</span>, [100 100 900 420]);
     title({<span class="string">'cos(\theta_{ik})'</span>, bench_names{s}});
 <span class="keyword">end</span>
 exportgraphics(gcf, <span class="string">'figures/b3_overlap.png'</span>);
+snapnow;
 
 <span class="comment">% phantom at p = 16 and p = 64</span>
 figure;
@@ -223,6 +226,7 @@ axis <span class="string">image</span> <span class="string">off</span>;
 title(<span class="string">'Shepp-Logan, p = 64'</span>);
 colormap <span class="string">gray</span>;
 exportgraphics(gcf, <span class="string">'figures/b3_phantom.png'</span>);
+snapnow;
 </pre>
 <pre class="codeoutput">
 ans =
@@ -257,12 +261,13 @@ ans =
 
 coverage sharp w = 0.75 px: center 138, corner 138, min 138, max 202
 coverage blurry w = 3 px: center 555, corner 408, min 408, max 688
-beams with A_ij &gt; 0.1, sharp: center 142, corner 141
+</pre>
+<img vspace="5" hspace="5" src="part1_01.png" alt=""> <img vspace="5" hspace="5" src="part1_02.png" alt=""> <pre class="codeoutput">beams with A_ij &gt; 0.1, sharp: center 142, corner 141
 beams with A_ij &gt; 0.1, blurry: center 369, corner 277
 bench sharp w = 0.8 px: mean cos(theta) = 0.1411
 bench blurry w = 2 px: mean cos(theta) = 0.3310
 </pre>
-<img vspace="5" hspace="5" src="part1_01.png" alt=""> <img vspace="5" hspace="5" src="part1_02.png" alt=""> <img vspace="5" hspace="5" src="part1_03.png" alt=""> <img vspace="5" hspace="5" src="part1_04.png" alt=""> <p class="footer">
+<img vspace="5" hspace="5" src="part1_03.png" alt=""> <img vspace="5" hspace="5" src="part1_04.png" alt=""> <p class="footer">
 <br>
 <a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2026a</a>
 <br>
@@ -350,6 +355,7 @@ for s = 1:2
 end
 colormap gray;
 exportgraphics(gcf, 'figures/b3_sensitivity_coverage.png');
+snapnow; % put this figure in the published output now
 
 % bench point-source responses A e_j
 p = 16;
@@ -374,6 +380,7 @@ ylabel('A_{ij}');
 legend('sharp w = 0.8 px', 'blurry w = 2 px');
 title('A e_j, corner pixel (1,1)');
 exportgraphics(gcf, 'figures/b3_point_source.png');
+snapnow;
 fprintf('beams with A_ij > 0.1, sharp: center %d, corner %d\n', ...
     nnz(A(:, j_center) > 0.1), nnz(A(:, j_corner) > 0.1));
 fprintf('beams with A_ij > 0.1, blurry: center %d, corner %d\n', ...
@@ -403,6 +410,7 @@ for s = 1:2
     title({'cos(\theta_{ik})', bench_names{s}});
 end
 exportgraphics(gcf, 'figures/b3_overlap.png');
+snapnow;
 
 % phantom at p = 16 and p = 64
 figure;
@@ -416,6 +424,7 @@ axis image off;
 title('Shepp-Logan, p = 64');
 colormap gray;
 exportgraphics(gcf, 'figures/b3_phantom.png');
+snapnow;
 
 ##### SOURCE END #####
 -->

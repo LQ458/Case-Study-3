@@ -237,7 +237,6 @@ files = {<span class="string">'c_e3_bench_sharp.png'</span>, <span class="string
 ps = [16 64 64];
 qs = [12 32 32];
 ws = [0.8 0.75 3];
-lam_best = zeros(1, 3);
 <span class="keyword">for</span> c = 1:3
     p = ps(c);
     As = build_scanner(p, qs(c), ws(c), p == 64); <span class="comment">% sparse for clinical</span>
@@ -267,7 +266,6 @@ lam_best = zeros(1, 3);
 
     [~, kbest] = min(err);
     kdisc = find(resid &lt;= 1.05*vnorm, 1, <span class="string">'last'</span>); <span class="comment">% largest lambda with residual about ||v||</span>
-    lam_best(c) = lambdas(kbest);
     fprintf(<span class="string">'E3 %s: best lambda = %g (err %.3f), discrepancy lambda = %g (err %.3f)\n'</span>, <span class="keyword">...</span>
         names{c}, lambdas(kbest), err(kbest), lambdas(kdisc), err(kdisc));
 
@@ -292,8 +290,6 @@ lam_best = zeros(1, 3);
     exportgraphics(gcf, [<span class="string">'figures/'</span> files{c}]);
     snapnow;
 <span class="keyword">end</span>
-lam_best_clinical = lam_best(2);
-save(<span class="string">'results_part2.mat'</span>, <span class="string">'lam_best_clinical'</span>); <span class="comment">% used by part3</span>
 
 <span class="comment">% test psf_stats on a 2 x 2 grid</span>
 Ptest = [0.25 0.75; 0.25 0.25; 0.75 0.75; 0.75 0.25]; <span class="comment">% pixel centers, p = 2</span>
@@ -305,8 +301,10 @@ assert(peak == 1 &amp;&amp; abs(spread - sqrt(0.5)) &lt; 1e-12);
 <span class="comment">% E4: PSF atlas, clinical sharp</span>
 p = 64;
 [Ac, Pc] = build_scanner(p, 32, 0.75, true);
-J = [32 + 31*p, 32, 1]; <span class="comment">% center (32,32), mid-edge (32,1), corner (1,1)</span>
+J = [32 + 31*p, 32, 1]; <span class="comment">% center (32,32), middle of left edge (32,1), top-left corner (1,1)</span>
 pix_names = {<span class="string">'center'</span>, <span class="string">'mid-edge'</span>, <span class="string">'corner'</span>};
+rows_shown = {24:40, 24:40, 1:17}; <span class="comment">% 17 x 17 window around each pixel</span>
+cols_shown = {24:40, 1:17, 1:17};
 lams = [0.1 1 10];
 figure(<span class="string">'Position'</span>, [100 100 800 750]);
 fprintf(<span class="string">'\nE4 lambda, pixel, peak R_jj, spread (px)\n'</span>);
@@ -316,7 +314,8 @@ fprintf(<span class="string">'\nE4 lambda, pixel, peak R_jj, spread (px)\n'</spa
     <span class="keyword">for</span> t = 1:3
         fprintf(<span class="string">'%g %s %.3f %.2f\n'</span>, lams(k), pix_names{t}, peak(t), spread(t));
         subplot(3, 3, (k - 1)*3 + t);
-        imagesc(reshape(Rcols(:, t), p, p));
+        R_img = reshape(Rcols(:, t), p, p);
+        imagesc(R_img(rows_shown{t}, cols_shown{t})); <span class="comment">% zoom in around the pixel</span>
         axis <span class="string">image</span> <span class="string">off</span>;
         colorbar;
         title(sprintf(<span class="string">'%s, \\lambda = %g'</span>, pix_names{t}, lams(k)));
@@ -365,7 +364,7 @@ lambda = 1: ||A xhat - y|| = 0.3839, ||xhat|| = 0.6135
 (ii) n-form vs m-form rel. diff = 3.43e-13
 (iii) column 120 of R diff = 9.73e-14
 (iv) checkpoint PSF diff = 0.00e+00, lambda = 1 diff = 1.34e-16
-(v) p = 32: pinv 0.33 s, reg_recon 0.014 s, rel. diff 8.9e-09
+(v) p = 32: pinv 0.22 s, reg_recon 0.015 s, rel. diff 8.9e-09
 pinv does a full svd of the dense matrix; at p = 64 that is 6144 x 4096, reg_recon solves one 4096 x 4096 system
 E1 sharp: rel. error = 4.62e-12, max|R - I| = 3.79e-12
 E1 blurry: rel. error = 4.63e-04, max|R - I| = 1.05e-03
@@ -584,7 +583,6 @@ files = {'c_e3_bench_sharp.png', 'c_e3_clinical_sharp.png', 'c_e3_clinical_blurr
 ps = [16 64 64];
 qs = [12 32 32];
 ws = [0.8 0.75 3];
-lam_best = zeros(1, 3);
 for c = 1:3
     p = ps(c);
     As = build_scanner(p, qs(c), ws(c), p == 64); % sparse for clinical
@@ -614,7 +612,6 @@ for c = 1:3
 
     [~, kbest] = min(err);
     kdisc = find(resid <= 1.05*vnorm, 1, 'last'); % largest lambda with residual about ||v||
-    lam_best(c) = lambdas(kbest);
     fprintf('E3 %s: best lambda = %g (err %.3f), discrepancy lambda = %g (err %.3f)\n', ...
         names{c}, lambdas(kbest), err(kbest), lambdas(kdisc), err(kdisc));
 
@@ -639,8 +636,6 @@ for c = 1:3
     exportgraphics(gcf, ['figures/' files{c}]);
     snapnow;
 end
-lam_best_clinical = lam_best(2);
-save('results_part2.mat', 'lam_best_clinical'); % used by part3
 
 % test psf_stats on a 2 x 2 grid
 Ptest = [0.25 0.75; 0.25 0.25; 0.75 0.75; 0.75 0.25]; % pixel centers, p = 2
@@ -652,8 +647,10 @@ assert(peak == 1 && abs(spread - sqrt(0.5)) < 1e-12);
 % E4: PSF atlas, clinical sharp
 p = 64;
 [Ac, Pc] = build_scanner(p, 32, 0.75, true);
-J = [32 + 31*p, 32, 1]; % center (32,32), mid-edge (32,1), corner (1,1)
+J = [32 + 31*p, 32, 1]; % center (32,32), middle of left edge (32,1), top-left corner (1,1)
 pix_names = {'center', 'mid-edge', 'corner'};
+rows_shown = {24:40, 24:40, 1:17}; % 17 x 17 window around each pixel
+cols_shown = {24:40, 1:17, 1:17};
 lams = [0.1 1 10];
 figure('Position', [100 100 800 750]);
 fprintf('\nE4 lambda, pixel, peak R_jj, spread (px)\n');
@@ -663,7 +660,8 @@ for k = 1:3
     for t = 1:3
         fprintf('%g %s %.3f %.2f\n', lams(k), pix_names{t}, peak(t), spread(t));
         subplot(3, 3, (k - 1)*3 + t);
-        imagesc(reshape(Rcols(:, t), p, p));
+        R_img = reshape(Rcols(:, t), p, p);
+        imagesc(R_img(rows_shown{t}, cols_shown{t})); % zoom in around the pixel
         axis image off;
         colorbar;
         title(sprintf('%s, \\lambda = %g', pix_names{t}, lams(k)));

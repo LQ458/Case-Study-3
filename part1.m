@@ -78,6 +78,7 @@ for s = 1:2
 end
 colormap gray;
 exportgraphics(gcf, 'figures/b3_sensitivity_coverage.png');
+snapnow; % put this figure in the published output now
 
 % bench point-source responses A e_j
 p = 16;
@@ -102,6 +103,7 @@ ylabel('A_{ij}');
 legend('sharp w = 0.8 px', 'blurry w = 2 px');
 title('A e_j, corner pixel (1,1)');
 exportgraphics(gcf, 'figures/b3_point_source.png');
+snapnow;
 fprintf('beams with A_ij > 0.1, sharp: center %d, corner %d\n', ...
     nnz(A(:, j_center) > 0.1), nnz(A(:, j_corner) > 0.1));
 fprintf('beams with A_ij > 0.1, blurry: center %d, corner %d\n', ...
@@ -131,6 +133,7 @@ for s = 1:2
     title({'cos(\theta_{ik})', bench_names{s}});
 end
 exportgraphics(gcf, 'figures/b3_overlap.png');
+snapnow;
 
 % phantom at p = 16 and p = 64
 figure;
@@ -144,3 +147,4 @@ axis image off;
 title('Shepp-Logan, p = 64');
 colormap gray;
 exportgraphics(gcf, 'figures/b3_phantom.png');
+snapnow;

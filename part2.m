@@ -158,7 +158,6 @@ files = {'c_e3_bench_sharp.png', 'c_e3_clinical_sharp.png', 'c_e3_clinical_blurr
 ps = [16 64 64];
 qs = [12 32 32];
 ws = [0.8 0.75 3];
-lam_best = zeros(1, 3);
 for c = 1:3
     p = ps(c);
     As = build_scanner(p, qs(c), ws(c), p == 64); % sparse for clinical
@@ -188,7 +187,6 @@ for c = 1:3
 
     [~, kbest] = min(err);
     kdisc = find(resid <= 1.05*vnorm, 1, 'last'); % largest lambda with residual about ||v||
-    lam_best(c) = lambdas(kbest);
     fprintf('E3 %s: best lambda = %g (err %.3f), discrepancy lambda = %g (err %.3f)\n', ...
         names{c}, lambdas(kbest), err(kbest), lambdas(kdisc), err(kdisc));
 
@@ -213,8 +211,6 @@ for c = 1:3
     exportgraphics(gcf, ['figures/' files{c}]);
     snapnow;
 end
-lam_best_clinical = lam_best(2);
-save('results_part2.mat', 'lam_best_clinical'); % used by part3
 
 % test psf_stats on a 2 x 2 grid
 Ptest = [0.25 0.75; 0.25 0.25; 0.75 0.75; 0.75 0.25]; % pixel centers, p = 2
@@ -226,8 +222,10 @@ assert(peak == 1 && abs(spread - sqrt(0.5)) < 1e-12);
 % E4: PSF atlas, clinical sharp
 p = 64;
 [Ac, Pc] = build_scanner(p, 32, 0.75, true);
-J = [32 + 31*p, 32, 1]; % center (32,32), mid-edge (32,1), corner (1,1)
+J = [32 + 31*p, 32, 1]; % center (32,32), middle of left edge (32,1), top-left corner (1,1)
 pix_names = {'center', 'mid-edge', 'corner'};
+rows_shown = {24:40, 24:40, 1:17}; % 17 x 17 window around each pixel
+cols_shown = {24:40, 1:17, 1:17};
 lams = [0.1 1 10];
 figure('Position', [100 100 800 750]);
 fprintf('\nE4 lambda, pixel, peak R_jj, spread (px)\n');
@@ -237,7 +235,8 @@ for k = 1:3
     for t = 1:3
         fprintf('%g %s %.3f %.2f\n', lams(k), pix_names{t}, peak(t), spread(t));
         subplot(3, 3, (k - 1)*3 + t);
-        imagesc(reshape(Rcols(:, t), p, p));
+        R_img = reshape(Rcols(:, t), p, p);
+        imagesc(R_img(rows_shown{t}, cols_shown{t})); % zoom in around the pixel
         axis image off;
         colorbar;
         title(sprintf('%s, \\lambda = %g', pix_names{t}, lams(k)));
