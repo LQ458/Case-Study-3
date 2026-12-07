@@ -7,50 +7,6 @@ if ~isfolder('figures')
 end
 rng(1); % same noise every run
 
-% checkpoint: 2 x 2 image, rays = top row, bottom row, left column
-Ack = [1 0 1 0; % top row = x1 + x3
-    0 1 0 1; % bottom row = x2 + x4
-    1 1 0 0]; % left column = x1 + x2
-e1 = [1; 0; 0; 0];
-disp('(a) A e1 =');
-disp((Ack*e1)');
-
-g = [1; -1; -1; 1];
-disp('(b) A g =');
-disp((Ack*g)'); % zero, columns are dependent
-
-AAt_inv = [3 1 -2; 1 3 -2; -2 -2 4]/4; % given (AA')^-1
-assert(norm(AAt_inv*(Ack*Ack') - eye(3)) < 1e-12);
-Ap = Ack'*AAt_inv; % right inverse A'(AA')^-1
-disp('(c) A^dagger =');
-disp(Ap);
-disp('A A^dagger =');
-disp(Ack*Ap);
-xhat = Ap*(Ack*e1);
-disp('PSF at pixel 1:');
-disp(reshape(xhat, 2, 2));
-disp('A^dagger A ='); % not I
-disp(Ap*Ack);
-
-c = 0.7;
-fprintf('(d) xhat''g = %g, ||xhat + c g||^2 = %.4f, ||xhat||^2 + c^2 ||g||^2 = %.4f\n', ...
-    xhat'*g, norm(xhat + c*g)^2, norm(xhat)^2 + c^2*norm(g)^2);
-
-lam = 1;
-fprintf('(e) A''A g = [%s], so A''A has no inverse; det(A''A + I) = %g\n', ...
-    num2str((Ack'*Ack*g)'), det(Ack'*Ack + lam*eye(4)));
-fprintf('||(A''A + I)A'' - A''(AA'' + I)|| = %g\n', ...
-    norm((Ack'*Ack + lam*eye(4))*Ack' - Ack'*(Ack*Ack' + lam*eye(3))));
-
-AAtI_inv = [8 1 -3; 1 8 -3; -3 -3 9]/21; % given (AA' + I)^-1
-assert(norm(AAtI_inv*(Ack*Ack' + eye(3)) - eye(3)) < 1e-12);
-y = Ack*e1;
-xlam = Ack'*AAtI_inv*y;
-disp('(f) xhat_lambda, lambda = 1:');
-disp(reshape(xlam, 2, 2));
-fprintf('pseudo-inverse: ||A xhat - y|| = %.4f, ||xhat|| = %.4f\n', norm(Ack*xhat - y), norm(xhat));
-fprintf('lambda = 1: ||A xhat - y|| = %.4f, ||xhat|| = %.4f\n', norm(Ack*xlam - y), norm(xlam));
-
 % reg_recon tests on the bench scanner
 [A, P] = build_scanner(16, 12, 0.8, false);
 [m, n] = size(A);
@@ -76,9 +32,13 @@ R = (A'*A + lam*eye(n)) \ (A'*A);
 j = 120;
 fprintf('(iii) column %d of R diff = %.2e\n', j, norm(reg_recon(A, A(:, j), lam) - R(:, j)));
 
-% (iv) checkpoint answers
+% (iv) checkpoint answers worked by hand
+Ack = [1 0 1 0; 0 1 0 1; 1 1 0 0]; % rays: top row, bottom row, left column
+y_ck = Ack*[1; 0; 0; 0]; % A e1
+xhat_hand = [0.75; 0.25; 0.25; -0.25]; % (c) PSF at pixel 1
+xlam_hand = [11; 4; 5; -2]/21; % (f) lambda = 1
 fprintf('(iv) checkpoint PSF diff = %.2e, lambda = 1 diff = %.2e\n', ...
-    norm(reg_recon(Ack, Ack*e1, 0) - xhat), norm(reg_recon(Ack, Ack*e1, 1) - xlam));
+    norm(reg_recon(Ack, y_ck, 0) - xhat_hand), norm(reg_recon(Ack, y_ck, 1) - xlam_hand));
 
 % (v) pinv vs reg_recon at p = 32
 A32 = build_scanner(32, 24, 0.8, false);
