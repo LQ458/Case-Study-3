@@ -81,3 +81,8 @@ nu = 0.01;
 [y, v] = measure(A, x, nu);
 
 noise_ratio = norm(v)/norm(y0);
+
+
+%reconstruct x hat from noise free
+xhat = (A'*A) \ (A' * y0); % using pseudoinverse
+relative_error = norm(xhat - x)/norm(x)
