@@ -15,14 +15,14 @@ w_pixels = 0.8;
 
 w = w_pixels/p;
 
-x_centers = ((1:p)-0.5)/p % -0.5 to get to center, div by p bc it's frome 0-1
+x_centers = ((1:p)-0.5)/p; % -0.5 to get to center, div by p bc it's frome 0-1
 y_centers = 1- ((1:p)-0.5)/p; % start at top move downward
 
 [X_grid, Y_grid] = meshgrid(x_centers, y_centers);
 
 P = [X_grid(:), Y_grid(:)];
 
-positions = ((1:q)' - 0.5)/q; %this avoids one corner on every side
+positions = ((1:q)' - 0.5)/q; % evenly spaced positions, avoids corners
 bottom = [positions, zeros(q,1)]; 
 top = [positions, ones(q, 1)];
 left = [zeros(q,1), positions];
@@ -48,32 +48,8 @@ D = [top(b, :);
     right(b, :)];
 
 
-U = D - Q;
+A = make_forward(P, Q, D, w);
 
-
-%finding r, r = (u'p - u's)/(u'u), r is the scalar factor
-
-path_length_squared = sum(U.^2, 2); %denominator, Ux^2 + Uy^2
-
-%numerator
-direction_dot_pixel = U * P'; % u'p
-direction_dot_source = sum(U.*Q, 2); %
-
-%indivudal entries division ./
-r = (direction_dot_pixel-direction_dot_source)./ path_length_squared; 
-
-r = min(1, max(0, r)); %max(0, r)replace neg value with 0, min replace values >1 with 1.
-
-
-closest_x = Q(:,1) + r.* U(:,1); % c = s + ru
-closest_y = Q(:,2) + r.* U(:, 2); 
-
-dx = P(:, 1)' - closest_x;
-dy = P(:, 2)' - closest_y;
-
-distanced_squared = dx.^2 + dy.^2; %sq every entry
-
-A = exp(-distanced_squared/(2*w^2)); 
 
 size(A)
 min(A(:))
@@ -82,6 +58,26 @@ all(isfinite(A(:)))
 
 expected = exp(-(1/96)^2 / (2*w^2));
 actual = A(1,1);
-
 [expected, actual]
 abs(expected - actual)
+
+
+X = make_phantom(p, 'shepp');
+x = X(:);
+
+figure;
+imagesc(X, [0, 1]);
+colormap gray;
+axis image;
+colorbar;
+title("Truth image: 16 x 16 phantom");
+
+y0 = A*x;
+[y, v] = measure (A, x, 0);
+norm(y - y0);
+norm(v)
+
+nu = 0.01;
+[y, v] = measure(A, x, nu);
+
+noise_ratio = norm(v)/norm(y0);
