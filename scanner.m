@@ -86,3 +86,7 @@ noise_ratio = norm(v)/norm(y0);
 %reconstruct x hat from noise free
 xhat = (A'*A) \ (A' * y0); % using pseudoinverse
 relative_error = norm(xhat - x)/norm(x)
+
+%with noise
+xhat = (A' *A)\ (A' *y);
+relative_error = norm(xhat - x)/norm(x)
