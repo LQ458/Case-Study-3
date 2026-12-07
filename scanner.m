@@ -23,29 +23,26 @@ y_centers = 1- ((1:p)-0.5)/p; % start at top move downward
 P = [X_grid(:), Y_grid(:)];
 
 positions = ((1:q)' - 0.5)/q; % evenly spaced positions, avoids corners
-bottom = [positions, zeros(q,1)]; 
-top = [positions, ones(q, 1)];
-left = [zeros(q,1), positions];
-right = [ones(q, 1), positions];
 
-[a, b] = ndgrid(1:q, 1:q);
-a = a(:); %1 2 3 1 2 3
-b = b(:); %111 222 333
+% detectors listed clockwise from the top-left corner, same order as Aref
+dets = [positions, ones(q,1); % top, left to right
+    ones(q,1), flipud(positions); % right, top to bottom
+    flipud(positions), zeros(q,1); % bottom, right to left
+    zeros(q,1), positions]; % left, bottom to top
+side = [ones(q,1); 2*ones(q,1); 3*ones(q,1); 4*ones(q,1)]; % 1 top, 2 right, 3 bottom, 4 left
 
-Q = [bottom(a, :); %bottom to the other three sides, b to t
-    bottom(a, :); % b to l
-    bottom(a, :); % b to r
-    top(a, :); %top to left and right, t to l
-    top(a, :); % t to r
-    left(a, :)]; % l to r
-
-
-D = [top(b, :);
-    left(b, :);
-    right(b, :);
-    left(b, :);
-    right(b, :);
-    right(b, :)];
+Q = zeros(m, 2); % sources
+D = zeros(m, 2); % detectors
+k = 0;
+for i = 1:4*q % every pair of detectors on different sides
+    for j = i+1:4*q
+        if side(i) ~= side(j)
+            k = k + 1;
+            Q(k, :) = dets(i, :);
+            D(k, :) = dets(j, :);
+        end
+    end
+end
 
 
 A = make_forward(P, Q, D, w);
@@ -56,10 +53,16 @@ min(A(:))
 max(A(:))
 all(isfinite(A(:)))
 
-expected = exp(-(1/96)^2 / (2*w^2));
-actual = A(1,1);
+expected = exp(-(1/96)^2 / (2*w^2)); % row 24: top detector 1 to bottom detector 1, vertical at x = 1/24
+actual = A(24,1); % pixel 1 is at x = 1/32, distance 1/96
 [expected, actual]
 abs(expected - actual)
+
+% full comparison with the course reference matrix, should be below 1e-8
+if exist('Aref.mat', 'file')
+    load('Aref.mat'); % gives the struct Aref
+    norm(A - Aref.A, 'fro')
+end
 
 
 X = make_phantom(p, 'shepp');

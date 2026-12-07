@@ -1,0 +1,423 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<META http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<!--
+This HTML was auto-generated from MATLAB code.
+To make changes, update the MATLAB code and republish this document.
+      -->
+<title>part1</title>
+<meta name="generator" content="MATLAB 26.1">
+<link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
+<meta name="DC.date" content="2026-12-07">
+<meta name="DC.source" content="part1.m">
+<style type="text/css">
+html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
+
+html { min-height:100%; margin-bottom:1px; }
+html body { height:100%; margin:0px; font-family:Arial, Helvetica, sans-serif; font-size:10px; color:#000; line-height:140%; background:#fff none; overflow-y:scroll; }
+html body td { vertical-align:top; text-align:left; }
+
+h1 { padding:0px; margin:0px 0px 25px; font-family:Arial, Helvetica, sans-serif; font-size:1.5em; color:#d55000; line-height:100%; font-weight:normal; }
+h2 { padding:0px; margin:0px 0px 8px; font-family:Arial, Helvetica, sans-serif; font-size:1.2em; color:#000; font-weight:bold; line-height:140%; border-bottom:1px solid #d6d4d4; display:block; }
+h3 { padding:0px; margin:0px 0px 5px; font-family:Arial, Helvetica, sans-serif; font-size:1.1em; color:#000; font-weight:bold; line-height:140%; }
+
+a { color:#005fce; text-decoration:none; }
+a:hover { color:#005fce; text-decoration:underline; }
+a:visited { color:#004aa0; text-decoration:none; }
+
+p { padding:0px; margin:0px 0px 20px; }
+img { padding:0px; margin:0px 0px 20px; border:none; }
+p img, pre img, tt img, li img, h1 img, h2 img { margin-bottom:0px; }
+
+ul { padding:0px; margin:0px 0px 20px 23px; list-style:square; }
+ul li { padding:0px; margin:0px 0px 7px 0px; }
+ul li ul { padding:5px 0px 0px; margin:0px 0px 7px 23px; }
+ul li ol li { list-style:decimal; }
+ol { padding:0px; margin:0px 0px 20px 0px; list-style:decimal; }
+ol li { padding:0px; margin:0px 0px 7px 23px; list-style-type:decimal; }
+ol li ol { padding:5px 0px 0px; margin:0px 0px 7px 0px; }
+ol li ol li { list-style-type:lower-alpha; }
+ol li ul { padding-top:7px; }
+ol li ul li { list-style:square; }
+
+.content { font-size:1.2em; line-height:140%; padding: 20px; }
+
+pre, code { font-size:12px; }
+tt { font-size: 1.2em; }
+pre { margin:0px 0px 20px; }
+pre.codeinput { padding:10px; border:1px solid #d3d3d3; background:#f7f7f7; }
+pre.codeoutput { padding:10px 11px; margin:0px 0px 20px; color:#4c4c4c; }
+pre.error { color:red; }
+
+@media print { pre.codeinput, pre.codeoutput { word-wrap:break-word; width:100%; } }
+
+span.keyword { color:#0000FF }
+span.comment { color:#228B22 }
+span.string { color:#A020F0 }
+span.untermstring { color:#B20000 }
+span.syscmd { color:#B28C00 }
+span.typesection { color:#A0522D }
+
+.footer { width:auto; padding:10px 0px; margin:25px 0px 0px; border-top:1px dotted #878787; font-size:0.8em; line-height:140%; font-style:italic; color:#878787; text-align:left; float:none; }
+.footer p { margin:0px; }
+.footer a { color:#878787; }
+.footer a:hover { color:#878787; text-decoration:underline; }
+.footer a:visited { color:#878787; }
+
+table th { padding:7px 5px; text-align:left; vertical-align:middle; border: 1px solid #d6d4d4; font-weight:bold; }
+table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px solid #d6d4d4; }
+
+
+
+
+
+  </style>
+</head>
+<body>
+<div class="content">
+<pre class="codeinput">
+<span class="comment">% Part I: forward problem</span>
+clear;
+clc;
+close <span class="string">all</span>;
+<span class="keyword">if</span> ~isfolder(<span class="string">'figures'</span>)
+    mkdir(<span class="string">'figures'</span>); <span class="comment">% saved figures for the report</span>
+<span class="keyword">end</span>
+
+<span class="comment">% test make_forward by hand: ray (0,0.5) to (1,0.5), points on it, 0.1 above, 0.1 past the end</span>
+Ptest = [0.5 0.5; 0.5 0.6; 1.1 0.5];
+wt = 0.1;
+Atest = make_forward(Ptest, [0 0.5], [1 0.5], wt);
+expected = exp(-[0 0.1 0.1].^2/(2*wt^2)); <span class="comment">% last one uses the clamp tau = 1</span>
+[Atest; expected]
+assert(norm(Atest - expected) &lt; 1e-12);
+
+<span class="comment">% bench scanner, sharp w = 0.8 px</span>
+[A, P] = build_scanner(16, 12, 0.8, false);
+size(A)
+
+w = 0.8/16;
+expected = exp(-(1/96)^2/(2*w^2)); <span class="comment">% row 24: vertical ray at x = 1/24, pixel 1 at x = 1/32</span>
+[expected, A(24,1)]
+assert(abs(A(24,1) - expected) &lt; 1e-12);
+
+<span class="comment">% full comparison with the course reference matrix, should be below 1e-8</span>
+load(<span class="string">'Aref.mat'</span>); <span class="comment">% gives the struct Aref</span>
+norm(A - Aref.A, <span class="string">'fro'</span>)
+assert(norm(A - Aref.A, <span class="string">'fro'</span>) &lt; 1e-8);
+
+<span class="comment">% test measure</span>
+X0 = make_phantom(16, <span class="string">'shepp'</span>);
+x0 = X0(:);
+y0 = A*x0;
+[y, v] = measure(A, x0, 0);
+norm(y - y0) <span class="comment">% exact data, should be 0</span>
+[y, v] = measure(A, x0, 0.01);
+norm(v)/norm(y0) <span class="comment">% should be about 0.01</span>
+
+<span class="comment">% clinical sensitivity maps and coverage</span>
+p = 64;
+[A_sharp, ~, ia, ib] = build_scanner(p, 32, 0.75, true);
+A_blur = build_scanner(p, 32, 3, true);
+
+<span class="comment">% detectors are numbered clockwise: top 1-32, right 33-64, bottom 65-96, left 97-128</span>
+ray_pairs = [93 100; <span class="comment">% short corner ray: bottom x = 3.5/32 to left y = 3.5/32</span>
+    16 81; <span class="comment">% long center ray: top to bottom at x = 15.5/32</span>
+    33 97; <span class="comment">% diagonal: right y = 31.5/32 to left y = 0.5/32</span>
+    49 81]; <span class="comment">% right y = 15.5/32 to bottom x = 15.5/32</span>
+ray_names = {<span class="string">'short corner ray'</span>, <span class="string">'long center ray'</span>, <span class="string">'diagonal ray'</span>, <span class="string">'bottom -&gt; right'</span>};
+rows = zeros(4, 1);
+<span class="keyword">for</span> t = 1:4
+    rows(t) = find(ia == ray_pairs(t, 1) &amp; ib == ray_pairs(t, 2)); <span class="comment">% row of A for this ray</span>
+<span class="keyword">end</span>
+
+wnames = {<span class="string">'sharp w = 0.75 px'</span>, <span class="string">'blurry w = 3 px'</span>};
+figure(<span class="string">'Position'</span>, [100 100 1200 550]);
+<span class="keyword">for</span> s = 1:2
+    <span class="keyword">if</span> s == 1
+        As = A_sharp;
+    <span class="keyword">else</span>
+        As = A_blur;
+    <span class="keyword">end</span>
+    <span class="keyword">for</span> t = 1:4
+        subplot(2, 5, (s - 1)*5 + t);
+        imagesc(reshape(full(As(rows(t), :)), p, p), [0 1]); <span class="comment">% row of A as an image</span>
+        axis <span class="string">image</span> <span class="string">off</span>;
+        title({ray_names{t}, wnames{s}});
+    <span class="keyword">end</span>
+    subplot(2, 5, (s - 1)*5 + 5);
+    coverage = reshape(full(As'*ones(size(As, 1), 1)), p, p); <span class="comment">% A'1 as an image</span>
+    imagesc(coverage);
+    axis <span class="string">image</span> <span class="string">off</span>;
+    colorbar;
+    title({<span class="string">'coverage A^T1'</span>, wnames{s}});
+    fprintf(<span class="string">'coverage %s: center %.0f, corner %.0f, min %.0f, max %.0f\n'</span>, <span class="keyword">...</span>
+        wnames{s}, coverage(32, 32), coverage(1, 1), min(coverage(:)), max(coverage(:)));
+<span class="keyword">end</span>
+colormap <span class="string">gray</span>;
+exportgraphics(gcf, <span class="string">'figures/b3_sensitivity_coverage.png'</span>);
+
+<span class="comment">% bench point-source responses A e_j</span>
+p = 16;
+j_center = 8 + 7*p; <span class="comment">% pixel (8,8)</span>
+j_corner = 1; <span class="comment">% pixel (1,1)</span>
+A_bench_blur = build_scanner(16, 12, 2, false);
+figure(<span class="string">'Position'</span>, [100 100 1200 600]);
+subplot(2, 1, 1);
+plot(A(:, j_center), <span class="string">'-'</span>);
+hold <span class="string">on</span>;
+plot(A_bench_blur(:, j_center), <span class="string">'--'</span>);
+xlabel(<span class="string">'measurement i'</span>);
+ylabel(<span class="string">'A_{ij}'</span>);
+legend(<span class="string">'sharp w = 0.8 px'</span>, <span class="string">'blurry w = 2 px'</span>);
+title(<span class="string">'A e_j, center pixel (8,8)'</span>);
+subplot(2, 1, 2);
+plot(A(:, j_corner), <span class="string">'-'</span>);
+hold <span class="string">on</span>;
+plot(A_bench_blur(:, j_corner), <span class="string">'--'</span>);
+xlabel(<span class="string">'measurement i'</span>);
+ylabel(<span class="string">'A_{ij}'</span>);
+legend(<span class="string">'sharp w = 0.8 px'</span>, <span class="string">'blurry w = 2 px'</span>);
+title(<span class="string">'A e_j, corner pixel (1,1)'</span>);
+exportgraphics(gcf, <span class="string">'figures/b3_point_source.png'</span>);
+fprintf(<span class="string">'beams with A_ij &gt; 0.1, sharp: center %d, corner %d\n'</span>, <span class="keyword">...</span>
+    nnz(A(:, j_center) &gt; 0.1), nnz(A(:, j_corner) &gt; 0.1));
+fprintf(<span class="string">'beams with A_ij &gt; 0.1, blurry: center %d, corner %d\n'</span>, <span class="keyword">...</span>
+    nnz(A_bench_blur(:, j_center) &gt; 0.1), nnz(A_bench_blur(:, j_corner) &gt; 0.1));
+
+<span class="comment">% bench mean cos(theta) from AA'</span>
+bench_names = {<span class="string">'sharp w = 0.8 px'</span>, <span class="string">'blurry w = 2 px'</span>};
+figure(<span class="string">'Position'</span>, [100 100 900 420]);
+<span class="keyword">for</span> s = 1:2
+    <span class="keyword">if</span> s == 1
+        As = A;
+    <span class="keyword">else</span>
+        As = A_bench_blur;
+    <span class="keyword">end</span>
+    G = As*As'; <span class="comment">% G(i,k) = a_i' a_k</span>
+    row_norms = sqrt(diag(G)); <span class="comment">% ||a_i||</span>
+    C = G ./ (row_norms*row_norms'); <span class="comment">% cos(theta_ik)</span>
+    mm = size(As, 1);
+    mean_cos = (sum(C(:)) - mm)/(mm*(mm - 1)); <span class="comment">% drop the diagonal of ones</span>
+    fprintf(<span class="string">'bench %s: mean cos(theta) = %.4f\n'</span>, bench_names{s}, mean_cos);
+    subplot(1, 2, s);
+    imagesc(C, [0 1]); <span class="comment">% overlap of every pair of beams</span>
+    axis <span class="string">image</span>;
+    colorbar;
+    xlabel(<span class="string">'measurement k'</span>);
+    ylabel(<span class="string">'measurement i'</span>);
+    title({<span class="string">'cos(\theta_{ik})'</span>, bench_names{s}});
+<span class="keyword">end</span>
+exportgraphics(gcf, <span class="string">'figures/b3_overlap.png'</span>);
+
+<span class="comment">% phantom at p = 16 and p = 64</span>
+figure;
+subplot(1, 2, 1);
+imagesc(make_phantom(16, <span class="string">'shepp'</span>), [0 1]);
+axis <span class="string">image</span> <span class="string">off</span>;
+title(<span class="string">'Shepp-Logan, p = 16'</span>);
+subplot(1, 2, 2);
+imagesc(make_phantom(64, <span class="string">'shepp'</span>), [0 1]);
+axis <span class="string">image</span> <span class="string">off</span>;
+title(<span class="string">'Shepp-Logan, p = 64'</span>);
+colormap <span class="string">gray</span>;
+exportgraphics(gcf, <span class="string">'figures/b3_phantom.png'</span>);
+</pre>
+<pre class="codeoutput">
+ans =
+
+    1.0000    0.6065    0.6065
+    1.0000    0.6065    0.6065
+
+
+ans =
+
+   864   256
+
+
+ans =
+
+    0.9785    0.9785
+
+
+ans =
+
+   6.1644e-14
+
+
+ans =
+
+     0
+
+
+ans =
+
+    0.0100
+
+coverage sharp w = 0.75 px: center 138, corner 138, min 138, max 202
+coverage blurry w = 3 px: center 555, corner 408, min 408, max 688
+beams with A_ij &gt; 0.1, sharp: center 142, corner 141
+beams with A_ij &gt; 0.1, blurry: center 369, corner 277
+bench sharp w = 0.8 px: mean cos(theta) = 0.1411
+bench blurry w = 2 px: mean cos(theta) = 0.3310
+</pre>
+<img vspace="5" hspace="5" src="part1_01.png" alt=""> <img vspace="5" hspace="5" src="part1_02.png" alt=""> <img vspace="5" hspace="5" src="part1_03.png" alt=""> <img vspace="5" hspace="5" src="part1_04.png" alt=""> <p class="footer">
+<br>
+<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2026a</a>
+<br>
+</p>
+</div>
+<!--
+##### SOURCE BEGIN #####
+% Part I: forward problem
+clear;
+clc;
+close all;
+if ~isfolder('figures')
+    mkdir('figures'); % saved figures for the report
+end
+
+% test make_forward by hand: ray (0,0.5) to (1,0.5), points on it, 0.1 above, 0.1 past the end
+Ptest = [0.5 0.5; 0.5 0.6; 1.1 0.5];
+wt = 0.1;
+Atest = make_forward(Ptest, [0 0.5], [1 0.5], wt);
+expected = exp(-[0 0.1 0.1].^2/(2*wt^2)); % last one uses the clamp tau = 1
+[Atest; expected]
+assert(norm(Atest - expected) < 1e-12);
+
+% bench scanner, sharp w = 0.8 px
+[A, P] = build_scanner(16, 12, 0.8, false);
+size(A)
+
+w = 0.8/16;
+expected = exp(-(1/96)^2/(2*w^2)); % row 24: vertical ray at x = 1/24, pixel 1 at x = 1/32
+[expected, A(24,1)]
+assert(abs(A(24,1) - expected) < 1e-12);
+
+% full comparison with the course reference matrix, should be below 1e-8
+load('Aref.mat'); % gives the struct Aref
+norm(A - Aref.A, 'fro')
+assert(norm(A - Aref.A, 'fro') < 1e-8);
+
+% test measure
+X0 = make_phantom(16, 'shepp');
+x0 = X0(:);
+y0 = A*x0;
+[y, v] = measure(A, x0, 0);
+norm(y - y0) % exact data, should be 0
+[y, v] = measure(A, x0, 0.01);
+norm(v)/norm(y0) % should be about 0.01
+
+% clinical sensitivity maps and coverage
+p = 64;
+[A_sharp, ~, ia, ib] = build_scanner(p, 32, 0.75, true);
+A_blur = build_scanner(p, 32, 3, true);
+
+% detectors are numbered clockwise: top 1-32, right 33-64, bottom 65-96, left 97-128
+ray_pairs = [93 100; % short corner ray: bottom x = 3.5/32 to left y = 3.5/32
+    16 81; % long center ray: top to bottom at x = 15.5/32
+    33 97; % diagonal: right y = 31.5/32 to left y = 0.5/32
+    49 81]; % right y = 15.5/32 to bottom x = 15.5/32
+ray_names = {'short corner ray', 'long center ray', 'diagonal ray', 'bottom -> right'};
+rows = zeros(4, 1);
+for t = 1:4
+    rows(t) = find(ia == ray_pairs(t, 1) & ib == ray_pairs(t, 2)); % row of A for this ray
+end
+
+wnames = {'sharp w = 0.75 px', 'blurry w = 3 px'};
+figure('Position', [100 100 1200 550]);
+for s = 1:2
+    if s == 1
+        As = A_sharp;
+    else
+        As = A_blur;
+    end
+    for t = 1:4
+        subplot(2, 5, (s - 1)*5 + t);
+        imagesc(reshape(full(As(rows(t), :)), p, p), [0 1]); % row of A as an image
+        axis image off;
+        title({ray_names{t}, wnames{s}});
+    end
+    subplot(2, 5, (s - 1)*5 + 5);
+    coverage = reshape(full(As'*ones(size(As, 1), 1)), p, p); % A'1 as an image
+    imagesc(coverage);
+    axis image off;
+    colorbar;
+    title({'coverage A^T1', wnames{s}});
+    fprintf('coverage %s: center %.0f, corner %.0f, min %.0f, max %.0f\n', ...
+        wnames{s}, coverage(32, 32), coverage(1, 1), min(coverage(:)), max(coverage(:)));
+end
+colormap gray;
+exportgraphics(gcf, 'figures/b3_sensitivity_coverage.png');
+
+% bench point-source responses A e_j
+p = 16;
+j_center = 8 + 7*p; % pixel (8,8)
+j_corner = 1; % pixel (1,1)
+A_bench_blur = build_scanner(16, 12, 2, false);
+figure('Position', [100 100 1200 600]);
+subplot(2, 1, 1);
+plot(A(:, j_center), '-');
+hold on;
+plot(A_bench_blur(:, j_center), 'REPLACE_WITH_DASH_DASH');
+xlabel('measurement i');
+ylabel('A_{ij}');
+legend('sharp w = 0.8 px', 'blurry w = 2 px');
+title('A e_j, center pixel (8,8)');
+subplot(2, 1, 2);
+plot(A(:, j_corner), '-');
+hold on;
+plot(A_bench_blur(:, j_corner), 'REPLACE_WITH_DASH_DASH');
+xlabel('measurement i');
+ylabel('A_{ij}');
+legend('sharp w = 0.8 px', 'blurry w = 2 px');
+title('A e_j, corner pixel (1,1)');
+exportgraphics(gcf, 'figures/b3_point_source.png');
+fprintf('beams with A_ij > 0.1, sharp: center %d, corner %d\n', ...
+    nnz(A(:, j_center) > 0.1), nnz(A(:, j_corner) > 0.1));
+fprintf('beams with A_ij > 0.1, blurry: center %d, corner %d\n', ...
+    nnz(A_bench_blur(:, j_center) > 0.1), nnz(A_bench_blur(:, j_corner) > 0.1));
+
+% bench mean cos(theta) from AA'
+bench_names = {'sharp w = 0.8 px', 'blurry w = 2 px'};
+figure('Position', [100 100 900 420]);
+for s = 1:2
+    if s == 1
+        As = A;
+    else
+        As = A_bench_blur;
+    end
+    G = As*As'; % G(i,k) = a_i' a_k
+    row_norms = sqrt(diag(G)); % ||a_i||
+    C = G ./ (row_norms*row_norms'); % cos(theta_ik)
+    mm = size(As, 1);
+    mean_cos = (sum(C(:)) - mm)/(mm*(mm - 1)); % drop the diagonal of ones
+    fprintf('bench %s: mean cos(theta) = %.4f\n', bench_names{s}, mean_cos);
+    subplot(1, 2, s);
+    imagesc(C, [0 1]); % overlap of every pair of beams
+    axis image;
+    colorbar;
+    xlabel('measurement k');
+    ylabel('measurement i');
+    title({'cos(\theta_{ik})', bench_names{s}});
+end
+exportgraphics(gcf, 'figures/b3_overlap.png');
+
+% phantom at p = 16 and p = 64
+figure;
+subplot(1, 2, 1);
+imagesc(make_phantom(16, 'shepp'), [0 1]);
+axis image off;
+title('Shepp-Logan, p = 16');
+subplot(1, 2, 2);
+imagesc(make_phantom(64, 'shepp'), [0 1]);
+axis image off;
+title('Shepp-Logan, p = 64');
+colormap gray;
+exportgraphics(gcf, 'figures/b3_phantom.png');
+
+##### SOURCE END #####
+-->
+</body>
+</html>
