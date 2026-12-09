@@ -124,6 +124,10 @@ for s = 1:2
     mm = size(As, 1);
     mean_cos = (sum(C(:)) - mm)/(mm*(mm - 1)); % drop the diagonal of ones
     fprintf('bench %s: mean cos(theta) = %.4f\n', bench_names{s}, mean_cos);
+    a1 = As(:, 8 + 7*16); % column of pixel (8,8)
+    a2 = As(:, 8 + 8*16); % column of its neighbour (8,9)
+    fprintf('bench %s: cos between columns of pixels (8,8) and (8,9) = %.3f\n', ...
+        bench_names{s}, a1'*a2/(norm(a1)*norm(a2)));
     subplot(1, 2, s);
     imagesc(C, [0 1]); % overlap of every pair of beams
     axis image;

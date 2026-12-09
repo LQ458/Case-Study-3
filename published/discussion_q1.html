@@ -1,0 +1,229 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<META http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<!--
+This HTML was auto-generated from MATLAB code.
+To make changes, update the MATLAB code and republish this document.
+      -->
+<title>discussion_q1</title>
+<meta name="generator" content="MATLAB 26.1">
+<link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
+<meta name="DC.date" content="2026-12-07">
+<meta name="DC.source" content="discussion_q1.m">
+<style type="text/css">
+html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
+
+html { min-height:100%; margin-bottom:1px; }
+html body { height:100%; margin:0px; font-family:Arial, Helvetica, sans-serif; font-size:10px; color:#000; line-height:140%; background:#fff none; overflow-y:scroll; }
+html body td { vertical-align:top; text-align:left; }
+
+h1 { padding:0px; margin:0px 0px 25px; font-family:Arial, Helvetica, sans-serif; font-size:1.5em; color:#d55000; line-height:100%; font-weight:normal; }
+h2 { padding:0px; margin:0px 0px 8px; font-family:Arial, Helvetica, sans-serif; font-size:1.2em; color:#000; font-weight:bold; line-height:140%; border-bottom:1px solid #d6d4d4; display:block; }
+h3 { padding:0px; margin:0px 0px 5px; font-family:Arial, Helvetica, sans-serif; font-size:1.1em; color:#000; font-weight:bold; line-height:140%; }
+
+a { color:#005fce; text-decoration:none; }
+a:hover { color:#005fce; text-decoration:underline; }
+a:visited { color:#004aa0; text-decoration:none; }
+
+p { padding:0px; margin:0px 0px 20px; }
+img { padding:0px; margin:0px 0px 20px; border:none; }
+p img, pre img, tt img, li img, h1 img, h2 img { margin-bottom:0px; }
+
+ul { padding:0px; margin:0px 0px 20px 23px; list-style:square; }
+ul li { padding:0px; margin:0px 0px 7px 0px; }
+ul li ul { padding:5px 0px 0px; margin:0px 0px 7px 23px; }
+ul li ol li { list-style:decimal; }
+ol { padding:0px; margin:0px 0px 20px 0px; list-style:decimal; }
+ol li { padding:0px; margin:0px 0px 7px 23px; list-style-type:decimal; }
+ol li ol { padding:5px 0px 0px; margin:0px 0px 7px 0px; }
+ol li ol li { list-style-type:lower-alpha; }
+ol li ul { padding-top:7px; }
+ol li ul li { list-style:square; }
+
+.content { font-size:1.2em; line-height:140%; padding: 20px; }
+
+pre, code { font-size:12px; }
+tt { font-size: 1.2em; }
+pre { margin:0px 0px 20px; }
+pre.codeinput { padding:10px; border:1px solid #d3d3d3; background:#f7f7f7; }
+pre.codeoutput { padding:10px 11px; margin:0px 0px 20px; color:#4c4c4c; }
+pre.error { color:red; }
+
+@media print { pre.codeinput, pre.codeoutput { word-wrap:break-word; width:100%; } }
+
+span.keyword { color:#0000FF }
+span.comment { color:#228B22 }
+span.string { color:#A020F0 }
+span.untermstring { color:#B20000 }
+span.syscmd { color:#B28C00 }
+span.typesection { color:#A0522D }
+
+.footer { width:auto; padding:10px 0px; margin:25px 0px 0px; border-top:1px dotted #878787; font-size:0.8em; line-height:140%; font-style:italic; color:#878787; text-align:left; float:none; }
+.footer p { margin:0px; }
+.footer a { color:#878787; }
+.footer a:hover { color:#878787; text-decoration:underline; }
+.footer a:visited { color:#878787; }
+
+table th { padding:7px 5px; text-align:left; vertical-align:middle; border: 1px solid #d6d4d4; font-weight:bold; }
+table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px solid #d6d4d4; }
+
+
+
+
+
+  </style>
+</head>
+<body>
+<div class="content">
+<pre class="codeinput">
+<span class="comment">% Discussion Q1: data from a true w 30% larger than the w in the inverted A</span>
+clear;
+clc;
+close <span class="string">all</span>;
+<span class="keyword">if</span> ~isfolder(<span class="string">'figures'</span>)
+    mkdir(<span class="string">'figures'</span>); <span class="comment">% saved figures for the report</span>
+<span class="keyword">end</span>
+rng(3); <span class="comment">% same noise every run</span>
+
+p = 64;
+q = 32;
+w_model = 0.75; <span class="comment">% clinical sharp, the A we invert</span>
+A_model = build_scanner(p, q, w_model, true);
+A_true = build_scanner(p, q, 1.3*w_model, true); <span class="comment">% the scanner that made the data</span>
+X0 = make_phantom(p, <span class="string">'shepp'</span>);
+x0 = X0(:);
+nu = 0.01;
+
+[y_match, v_match] = measure(A_model, x0, nu); <span class="comment">% data from the same A</span>
+[y_mis, v_mis] = measure(A_true, x0, nu); <span class="comment">% data from the wider beams</span>
+
+lambdas = 10.^(-3:3);
+err_match = zeros(1, 7);
+err_mis = zeros(1, 7);
+res_match = zeros(1, 7);
+res_mis = zeros(1, 7);
+<span class="keyword">for</span> k = 1:7
+    xh = reg_recon(A_model, y_match, lambdas(k));
+    err_match(k) = norm(xh - x0)/norm(x0);
+    res_match(k) = norm(A_model*xh - y_match)/norm(v_match); <span class="comment">% residual / ||v||</span>
+    xh = reg_recon(A_model, y_mis, lambdas(k));
+    err_mis(k) = norm(xh - x0)/norm(x0);
+    res_mis(k) = norm(A_model*xh - y_mis)/norm(v_mis);
+<span class="keyword">end</span>
+
+fprintf(<span class="string">'Q1 lambda, error (same w), error (true w 30%% larger), residual/||v|| (same), residual/||v|| (larger)\n'</span>);
+<span class="keyword">for</span> k = 1:7
+    fprintf(<span class="string">'%g %.4f %.4f %.2f %.2f\n'</span>, lambdas(k), err_match(k), err_mis(k), res_match(k), res_mis(k));
+<span class="keyword">end</span>
+[~, k1] = min(err_match);
+[~, k2] = min(err_mis);
+fprintf(<span class="string">'best: same w lambda = %g (err %.4f), larger w lambda = %g (err %.4f)\n'</span>, <span class="keyword">...</span>
+    lambdas(k1), err_match(k1), lambdas(k2), err_mis(k2));
+
+figure(<span class="string">'Position'</span>, [100 100 1100 350]);
+subplot(1, 3, 1);
+semilogx(lambdas, err_match, <span class="string">'k-o'</span>, lambdas, err_mis, <span class="string">'r-o'</span>);
+xticks(lambdas);
+xlabel(<span class="string">'\lambda'</span>);
+ylabel(<span class="string">'relative error'</span>);
+legend(<span class="string">'same w'</span>, <span class="string">'true w 30% larger'</span>, <span class="string">'Location'</span>, <span class="string">'north'</span>);
+title(<span class="string">'Q1: model mismatch'</span>);
+subplot(1, 3, 2);
+imagesc(reshape(reg_recon(A_model, y_match, lambdas(k1)), p, p), [0 1]);
+axis <span class="string">image</span> <span class="string">off</span>;
+title(sprintf(<span class="string">'same w, \\lambda = %g'</span>, lambdas(k1)));
+subplot(1, 3, 3);
+imagesc(reshape(reg_recon(A_model, y_mis, lambdas(k2)), p, p), [0 1]);
+axis <span class="string">image</span> <span class="string">off</span>;
+title(sprintf(<span class="string">'true w 30%% larger, \\lambda = %g'</span>, lambdas(k2)));
+colormap <span class="string">gray</span>;
+exportgraphics(gcf, <span class="string">'figures/q1_model_mismatch.png'</span>);
+snapnow;
+</pre>
+<pre class="codeoutput">Q1 lambda, error (same w), error (true w 30% larger), residual/||v|| (same), residual/||v|| (larger)
+0.001 1.1722 1.6038 0.58 0.58
+0.01 0.9324 1.2427 0.58 0.58
+0.1 0.5057 0.7146 0.61 0.61
+1 0.2444 0.4295 0.69 0.68
+10 0.2228 0.3704 1.05 0.88
+100 0.3457 0.4199 3.39 2.67
+1000 0.5426 0.5350 13.37 12.29
+best: same w lambda = 10 (err 0.2228), larger w lambda = 10 (err 0.3704)
+</pre>
+<img vspace="5" hspace="5" src="discussion_q1_01.png" alt=""> <p class="footer">
+<br>
+<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2026a</a>
+<br>
+</p>
+</div>
+<!--
+##### SOURCE BEGIN #####
+% Discussion Q1: data from a true w 30% larger than the w in the inverted A
+clear;
+clc;
+close all;
+if ~isfolder('figures')
+    mkdir('figures'); % saved figures for the report
+end
+rng(3); % same noise every run
+
+p = 64;
+q = 32;
+w_model = 0.75; % clinical sharp, the A we invert
+A_model = build_scanner(p, q, w_model, true);
+A_true = build_scanner(p, q, 1.3*w_model, true); % the scanner that made the data
+X0 = make_phantom(p, 'shepp');
+x0 = X0(:);
+nu = 0.01;
+
+[y_match, v_match] = measure(A_model, x0, nu); % data from the same A
+[y_mis, v_mis] = measure(A_true, x0, nu); % data from the wider beams
+
+lambdas = 10.^(-3:3);
+err_match = zeros(1, 7);
+err_mis = zeros(1, 7);
+res_match = zeros(1, 7);
+res_mis = zeros(1, 7);
+for k = 1:7
+    xh = reg_recon(A_model, y_match, lambdas(k));
+    err_match(k) = norm(xh - x0)/norm(x0);
+    res_match(k) = norm(A_model*xh - y_match)/norm(v_match); % residual / ||v||
+    xh = reg_recon(A_model, y_mis, lambdas(k));
+    err_mis(k) = norm(xh - x0)/norm(x0);
+    res_mis(k) = norm(A_model*xh - y_mis)/norm(v_mis);
+end
+
+fprintf('Q1 lambda, error (same w), error (true w 30%% larger), residual/||v|| (same), residual/||v|| (larger)\n');
+for k = 1:7
+    fprintf('%g %.4f %.4f %.2f %.2f\n', lambdas(k), err_match(k), err_mis(k), res_match(k), res_mis(k));
+end
+[~, k1] = min(err_match);
+[~, k2] = min(err_mis);
+fprintf('best: same w lambda = %g (err %.4f), larger w lambda = %g (err %.4f)\n', ...
+    lambdas(k1), err_match(k1), lambdas(k2), err_mis(k2));
+
+figure('Position', [100 100 1100 350]);
+subplot(1, 3, 1);
+semilogx(lambdas, err_match, 'k-o', lambdas, err_mis, 'r-o');
+xticks(lambdas);
+xlabel('\lambda');
+ylabel('relative error');
+legend('same w', 'true w 30% larger', 'Location', 'north');
+title('Q1: model mismatch');
+subplot(1, 3, 2);
+imagesc(reshape(reg_recon(A_model, y_match, lambdas(k1)), p, p), [0 1]);
+axis image off;
+title(sprintf('same w, \\lambda = %g', lambdas(k1)));
+subplot(1, 3, 3);
+imagesc(reshape(reg_recon(A_model, y_mis, lambdas(k2)), p, p), [0 1]);
+axis image off;
+title(sprintf('true w 30%% larger, \\lambda = %g', lambdas(k2)));
+colormap gray;
+exportgraphics(gcf, 'figures/q1_model_mismatch.png');
+snapnow;
+
+##### SOURCE END #####
+-->
+</body>
+</html>
