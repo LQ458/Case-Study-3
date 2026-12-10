@@ -1,0 +1,268 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<META http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<!--
+This HTML was auto-generated from MATLAB code.
+To make changes, update the MATLAB code and republish this document.
+      -->
+<title>d3_step1</title>
+<meta name="generator" content="MATLAB 26.1">
+<link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
+<meta name="DC.date" content="2026-12-09">
+<meta name="DC.source" content="d3_step1.m">
+<style type="text/css">
+html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
+
+html { min-height:100%; margin-bottom:1px; }
+html body { height:100%; margin:0px; font-family:Arial, Helvetica, sans-serif; font-size:10px; color:#000; line-height:140%; background:#fff none; overflow-y:scroll; }
+html body td { vertical-align:top; text-align:left; }
+
+h1 { padding:0px; margin:0px 0px 25px; font-family:Arial, Helvetica, sans-serif; font-size:1.5em; color:#d55000; line-height:100%; font-weight:normal; }
+h2 { padding:0px; margin:0px 0px 8px; font-family:Arial, Helvetica, sans-serif; font-size:1.2em; color:#000; font-weight:bold; line-height:140%; border-bottom:1px solid #d6d4d4; display:block; }
+h3 { padding:0px; margin:0px 0px 5px; font-family:Arial, Helvetica, sans-serif; font-size:1.1em; color:#000; font-weight:bold; line-height:140%; }
+
+a { color:#005fce; text-decoration:none; }
+a:hover { color:#005fce; text-decoration:underline; }
+a:visited { color:#004aa0; text-decoration:none; }
+
+p { padding:0px; margin:0px 0px 20px; }
+img { padding:0px; margin:0px 0px 20px; border:none; }
+p img, pre img, tt img, li img, h1 img, h2 img { margin-bottom:0px; }
+
+ul { padding:0px; margin:0px 0px 20px 23px; list-style:square; }
+ul li { padding:0px; margin:0px 0px 7px 0px; }
+ul li ul { padding:5px 0px 0px; margin:0px 0px 7px 23px; }
+ul li ol li { list-style:decimal; }
+ol { padding:0px; margin:0px 0px 20px 0px; list-style:decimal; }
+ol li { padding:0px; margin:0px 0px 7px 23px; list-style-type:decimal; }
+ol li ol { padding:5px 0px 0px; margin:0px 0px 7px 0px; }
+ol li ol li { list-style-type:lower-alpha; }
+ol li ul { padding-top:7px; }
+ol li ul li { list-style:square; }
+
+.content { font-size:1.2em; line-height:140%; padding: 20px; }
+
+pre, code { font-size:12px; }
+tt { font-size: 1.2em; }
+pre { margin:0px 0px 20px; }
+pre.codeinput { padding:10px; border:1px solid #d3d3d3; background:#f7f7f7; }
+pre.codeoutput { padding:10px 11px; margin:0px 0px 20px; color:#4c4c4c; }
+pre.error { color:red; }
+
+@media print { pre.codeinput, pre.codeoutput { word-wrap:break-word; width:100%; } }
+
+span.keyword { color:#0000FF }
+span.comment { color:#228B22 }
+span.string { color:#A020F0 }
+span.untermstring { color:#B20000 }
+span.syscmd { color:#B28C00 }
+span.typesection { color:#A0522D }
+
+.footer { width:auto; padding:10px 0px; margin:25px 0px 0px; border-top:1px dotted #878787; font-size:0.8em; line-height:140%; font-style:italic; color:#878787; text-align:left; float:none; }
+.footer p { margin:0px; }
+.footer a { color:#878787; }
+.footer a:hover { color:#878787; text-decoration:underline; }
+.footer a:visited { color:#878787; }
+
+table th { padding:7px 5px; text-align:left; vertical-align:middle; border: 1px solid #d6d4d4; font-weight:bold; }
+table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px solid #d6d4d4; }
+
+
+
+
+
+  </style>
+</head>
+<body>
+<div class="content">
+<pre class="codeinput">
+<span class="comment">% D.3 Step 1: three simple selection strategies on 20 practice scanners</span>
+clear;
+clc;
+close <span class="string">all</span>;
+<span class="keyword">if</span> ~isfolder(<span class="string">'figures'</span>)
+    mkdir(<span class="string">'figures'</span>); <span class="comment">% saved figures for the report</span>
+<span class="keyword">end</span>
+rng(4); <span class="comment">% same random selections every run</span>
+
+m = 150; <span class="comment">% measurement budget</span>
+seeds = 1:20;
+names = {<span class="string">'random'</span>, <span class="string">'strongest'</span>, <span class="string">'evenly spaced'</span>};
+J = zeros(numel(seeds), 3);
+fprintf(<span class="string">'seed, q, w (px), blocked side, J random, J strongest, J evenly spaced\n'</span>);
+<span class="keyword">for</span> k = 1:numel(seeds)
+    D = make_scanner(seeds(k));
+    M = size(D.A, 1); <span class="comment">% number of candidate rows</span>
+    S_random = randperm(M, m);
+    [~, order] = sort(D.A*ones(size(D.A, 2), 1), <span class="string">'descend'</span>); <span class="comment">% row sums A*1, largest first</span>
+    S_strong = order(1:m);
+    S_even = round(linspace(1, M, m));
+    J(k, 1) = score_design(D, S_random);
+    J(k, 2) = score_design(D, S_strong);
+    J(k, 3) = score_design(D, S_even);
+    fprintf(<span class="string">'%d %d %.2f %d %.1f %.1f %.1f\n'</span>, seeds(k), D.q, D.w, D.blocked, J(k, :));
+<span class="keyword">end</span>
+
+fprintf(<span class="string">'\nstrategy, mean J, worst J, best J\n'</span>);
+<span class="keyword">for</span> t = 1:3
+    fprintf(<span class="string">'%s %.1f %.1f %.1f\n'</span>, names{t}, mean(J(:, t)), min(J(:, t)), max(J(:, t)));
+<span class="keyword">end</span>
+
+<span class="comment">% score distributions</span>
+figure(<span class="string">'Position'</span>, [100 100 600 400]);
+<span class="keyword">for</span> t = 1:3
+    plot(t*ones(numel(seeds), 1), J(:, t), <span class="string">'ko'</span>);
+    hold <span class="string">on</span>;
+    plot(t + [-0.2 0.2], mean(J(:, t))*[1 1], <span class="string">'r-'</span>, <span class="string">'LineWidth'</span>, 2); <span class="comment">% mean</span>
+<span class="keyword">end</span>
+yline(0, <span class="string">':'</span>);
+xlim([0.5 3.5]);
+xticks(1:3);
+xticklabels(names);
+ylabel(<span class="string">'score J'</span>);
+title(sprintf(<span class="string">'Step 1: %d practice scanners, m = %d (red: mean)'</span>, numel(seeds), m));
+exportgraphics(gcf, <span class="string">'figures/d3_step1_scores.png'</span>);
+snapnow; <span class="comment">% put this figure in the published output now</span>
+
+<span class="comment">% what the worst strategy picks, on scanner seed 1</span>
+[~, worst] = min(mean(J));
+D = make_scanner(1);
+M = size(D.A, 1);
+p = D.p;
+[~, order] = sort(D.A*ones(size(D.A, 2), 1), <span class="string">'descend'</span>);
+selections = {randperm(M, m), order(1:m), round(linspace(1, M, m))};
+S_worst = selections{worst};
+figure(<span class="string">'Position'</span>, [100 100 1000 600]);
+<span class="keyword">for</span> t = 1:3
+    subplot(2, 3, t);
+    imagesc(reshape(sum(D.A(selections{t}, :), 1), p, p)); <span class="comment">% coverage of the chosen rows</span>
+    axis <span class="string">image</span> <span class="string">off</span>;
+    colorbar;
+    title({names{t}, <span class="string">'coverage of chosen rows'</span>});
+<span class="keyword">end</span>
+shown = S_worst([1, round(m/2), m]); <span class="comment">% first, middle, last chosen row</span>
+<span class="keyword">for</span> t = 1:3
+    subplot(2, 3, 3 + t);
+    imagesc(reshape(D.A(shown(t), :), p, p), [0 1]); <span class="comment">% one sensitivity map</span>
+    axis <span class="string">image</span> <span class="string">off</span>;
+    title(sprintf(<span class="string">'%s: row %d'</span>, names{worst}, shown(t)));
+<span class="keyword">end</span>
+colormap <span class="string">gray</span>;
+exportgraphics(gcf, <span class="string">'figures/d3_step1_worst.png'</span>);
+snapnow;
+</pre>
+<pre class="codeoutput">seed, q, w (px), blocked side, J random, J strongest, J evenly spaced
+1 12 1.00 2 -1.6 -26.1 3.8
+2 12 0.52 0 6.7 -106.7 -15.8
+3 12 1.00 3 -1.1 -42.8 0.3
+4 14 0.88 0 -3.5 -102.5 5.9
+5 11 1.11 4 0.3 -20.7 -2.7
+6 14 0.73 0 5.2 -119.2 6.6
+7 10 1.05 3 0.5 -35.0 -1.0
+8 14 1.18 0 -2.0 -67.0 4.8
+9 10 0.85 1 0.3 -49.2 -0.1
+10 13 0.51 0 3.0 -116.9 7.0
+11 10 0.51 3 -4.8 -19.6 -5.8
+12 10 1.02 3 2.4 -35.6 -1.2
+13 13 0.67 0 2.4 -120.9 2.9
+14 12 1.04 0 -0.6 -70.4 -5.8
+15 14 0.63 2 1.6 -43.3 8.2
+16 11 0.87 0 0.3 -86.9 5.5
+17 11 0.87 1 0.1 -65.1 -4.9
+18 13 0.85 0 1.2 -105.7 1.6
+19 10 1.03 1 1.0 -50.2 -0.2
+20 12 1.13 0 -0.6 -59.8 -4.5
+
+strategy, mean J, worst J, best J
+random 0.5 -4.8 6.7
+strongest -67.2 -120.9 -19.6
+evenly spaced 0.2 -15.8 8.2
+</pre>
+<img vspace="5" hspace="5" src="d3_step1_01.png" alt=""> <img vspace="5" hspace="5" src="d3_step1_02.png" alt=""> <p class="footer">
+<br>
+<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2026a</a>
+<br>
+</p>
+</div>
+<!--
+##### SOURCE BEGIN #####
+% D.3 Step 1: three simple selection strategies on 20 practice scanners
+clear;
+clc;
+close all;
+if ~isfolder('figures')
+    mkdir('figures'); % saved figures for the report
+end
+rng(4); % same random selections every run
+
+m = 150; % measurement budget
+seeds = 1:20;
+names = {'random', 'strongest', 'evenly spaced'};
+J = zeros(numel(seeds), 3);
+fprintf('seed, q, w (px), blocked side, J random, J strongest, J evenly spaced\n');
+for k = 1:numel(seeds)
+    D = make_scanner(seeds(k));
+    M = size(D.A, 1); % number of candidate rows
+    S_random = randperm(M, m);
+    [~, order] = sort(D.A*ones(size(D.A, 2), 1), 'descend'); % row sums A*1, largest first
+    S_strong = order(1:m);
+    S_even = round(linspace(1, M, m));
+    J(k, 1) = score_design(D, S_random);
+    J(k, 2) = score_design(D, S_strong);
+    J(k, 3) = score_design(D, S_even);
+    fprintf('%d %d %.2f %d %.1f %.1f %.1f\n', seeds(k), D.q, D.w, D.blocked, J(k, :));
+end
+
+fprintf('\nstrategy, mean J, worst J, best J\n');
+for t = 1:3
+    fprintf('%s %.1f %.1f %.1f\n', names{t}, mean(J(:, t)), min(J(:, t)), max(J(:, t)));
+end
+
+% score distributions
+figure('Position', [100 100 600 400]);
+for t = 1:3
+    plot(t*ones(numel(seeds), 1), J(:, t), 'ko');
+    hold on;
+    plot(t + [-0.2 0.2], mean(J(:, t))*[1 1], 'r-', 'LineWidth', 2); % mean
+end
+yline(0, ':');
+xlim([0.5 3.5]);
+xticks(1:3);
+xticklabels(names);
+ylabel('score J');
+title(sprintf('Step 1: %d practice scanners, m = %d (red: mean)', numel(seeds), m));
+exportgraphics(gcf, 'figures/d3_step1_scores.png');
+snapnow; % put this figure in the published output now
+
+% what the worst strategy picks, on scanner seed 1
+[~, worst] = min(mean(J));
+D = make_scanner(1);
+M = size(D.A, 1);
+p = D.p;
+[~, order] = sort(D.A*ones(size(D.A, 2), 1), 'descend');
+selections = {randperm(M, m), order(1:m), round(linspace(1, M, m))};
+S_worst = selections{worst};
+figure('Position', [100 100 1000 600]);
+for t = 1:3
+    subplot(2, 3, t);
+    imagesc(reshape(sum(D.A(selections{t}, :), 1), p, p)); % coverage of the chosen rows
+    axis image off;
+    colorbar;
+    title({names{t}, 'coverage of chosen rows'});
+end
+shown = S_worst([1, round(m/2), m]); % first, middle, last chosen row
+for t = 1:3
+    subplot(2, 3, 3 + t);
+    imagesc(reshape(D.A(shown(t), :), p, p), [0 1]); % one sensitivity map
+    axis image off;
+    title(sprintf('%s: row %d', names{worst}, shown(t)));
+end
+colormap gray;
+exportgraphics(gcf, 'figures/d3_step1_worst.png');
+snapnow;
+
+##### SOURCE END #####
+-->
+</body>
+</html>
